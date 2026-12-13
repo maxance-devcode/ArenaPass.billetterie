@@ -1,7 +1,7 @@
+import { FormulaireAjout } from "@/app/evenements/[id]/formulaire-ajout";
 import { formaterCents } from "@/lib/format";
 import type { EvenementCatalogue } from "@/lib/types";
-
-// Zone d'achat du détail d'un événement.
+import { QUANTITE_MAX } from "@/lib/validation/panier";
 
 export function ZoneAchat({ evenement }: { evenement: EvenementCatalogue }) {
   const complet = evenement.placesRestantes <= 0;
@@ -13,9 +13,13 @@ export function ZoneAchat({ evenement }: { evenement: EvenementCatalogue }) {
       <p className="muted m-0 text-[15px]">
         Avant frais et taxes. {complet ? "Complet." : `${evenement.placesRestantes} places restantes.`}
       </p>
-      <button type="button" className="btn lg" disabled>
-        {complet ? "Complet" : "Acheter"}
-      </button>
+      {complet ? (
+        <button type="button" className="btn lg" disabled>
+          Complet
+        </button>
+      ) : (
+        <FormulaireAjout eventId={evenement.id} maximum={Math.min(QUANTITE_MAX, evenement.placesRestantes)} />
+      )}
     </div>
   );
 }
