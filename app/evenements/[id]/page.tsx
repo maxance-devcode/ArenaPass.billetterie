@@ -9,9 +9,7 @@ import { idEvenementSchema } from "@/lib/validation/evenement";
 
 export const metadata: Metadata = { title: "Détail de l'événement" };
 
-type Props = { params: Promise<{ id: string }> };
-
-export default function PageDetailEvenement({ params }: Props) {
+export default function PageDetailEvenement({ params }: PageProps<"/evenements/[id]">) {
   return (
     <div className="conteneur py-10">
       <Suspense fallback={<div className="squelette" role="status" aria-label="Chargement de l'événement" />}>
@@ -21,10 +19,9 @@ export default function PageDetailEvenement({ params }: Props) {
   );
 }
 
-async function DetailEvenement({ params }: Props) {
+async function DetailEvenement({ params }: { params: PageProps<"/evenements/[id]">["params"] }) {
   const { id } = await params;
 
-  // Le paramètre d'URL vient du client : on le valide avant de l'utiliser.
   const resultat = idEvenementSchema.safeParse(id);
   if (!resultat.success) notFound();
 
