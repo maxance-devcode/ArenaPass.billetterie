@@ -1,34 +1,26 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import "@fontsource/alumni-sans/900.css";
+import "@fontsource/chakra-petch/600.css";
+import "@fontsource/ibm-plex-sans/400.css";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { EnTete } from "@/components/EnTete";
+import { PiedDePage } from "@/components/PiedDePage";
 
 export const metadata: Metadata = {
-  title: "ArenaPass",
-  description: "Plateforme de billetterie sportive en ligne.",
+  title: { default: "ArenaPass", template: "%s · ArenaPass" },
+  description: "Billets de combats et de sports de niche à Montréal. Paiement unique, aucun abonnement.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="fr-CA"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">
-        {children}
+    <html lang="fr-CA">
+      <body>
+        <a href="#contenu" className="btn lien-evitement">
+          Passer au contenu
+        </a>
+        <EnTete />
+        <main id="contenu">{children}</main>
+        <PiedDePage />
       </body>
     </html>
   );

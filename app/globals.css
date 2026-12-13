@@ -1,26 +1,117 @@
 @import "tailwindcss";
-
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #cfcac2; --surface: #f3f2f0; --surface-2: #c0bab1; --surface-2-hover: #b4aea5;
+  --text: #231e1d; --muted: #574f4a; --label: #6b1526; --accent-red: #6b1526;
+  --gold: #b88a3b;
+  --btn: #231e1d; --btn-text: #f3f2f0;
+  --shadow: 0 14px 30px rgba(35, 30, 29, 0.16);
+  --error: #b3261e; --success: #2e6b43;
+  --r-btn: 14px; --r-btn-lg: 16px; --r-card: 28px; --r-field: 14px; --r-media: 20px;
+  --logo-day: block; --logo-night: none;
+  color-scheme: light dark;
 }
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    --bg: #1e1a19; --surface: #2a2524; --surface-2: #3a3331; --surface-2-hover: #4a4240;
+    --text: #e8e4dd; --muted: #a59e98; --label: #c9a04f; --accent-red: #8b1e32;
+    --gold: #c9a04f;
+    --btn: #e8e4dd; --btn-text: #1e1a19;
+    --shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+    --error: #f0857d; --success: #8cc9a0;
+    --logo-day: none; --logo-night: block;
   }
+}
+:root[data-theme="dark"] {
+  --bg: #1e1a19; --surface: #2a2524; --surface-2: #3a3331; --surface-2-hover: #4a4240;
+  --text: #e8e4dd; --muted: #a59e98; --label: #c9a04f; --accent-red: #8b1e32;
+  --gold: #c9a04f;
+  --btn: #e8e4dd; --btn-text: #1e1a19;
+  --shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+  --error: #f0857d; --success: #8cc9a0;
+  --logo-day: none; --logo-night: block;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 17px/1.55 "IBM Plex Sans", system-ui, sans-serif;
+}
+
+/* Titres : Alumni Sans 900, majuscules. */
+h1, h2, h3, .titre {
+  font-family: "Alumni Sans", Impact, "Arial Narrow", sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  line-height: 0.9;
+}
+
+/* Focus clavier . */
+:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--label);
+}
+
+.logo-day { display: var(--logo-day); }
+.logo-night { display: var(--logo-night); }
+
+/* ---------- Composants ---------- */
+.btn {
+  display: inline-block; background: var(--btn); color: var(--btn-text);
+  font: 600 15px "Chakra Petch", sans-serif; letter-spacing: 0.05em; text-transform: uppercase;
+  text-decoration: none; padding: 12px 24px; border: 0; border-radius: var(--r-btn);
+  cursor: pointer; transition: background 0.22s, color 0.22s;
+}
+.btn.lg { font-size: 17px; padding: 15px 30px; border-radius: var(--r-btn-lg); }
+.btn:hover, .btn:focus-visible { background: var(--accent-red); color: #fff; }
+.btn.secondary { background: var(--surface-2); color: var(--text); }
+.btn.secondary:hover { background: var(--surface-2-hover); color: var(--text); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled:hover { background: var(--btn); color: var(--btn-text); }
+
+.card {
+  background: var(--surface); border-radius: var(--r-card);
+  padding: 24px 28px 26px; box-shadow: var(--shadow);
+}
+.field {
+  background: var(--surface-2); color: var(--text); border: 0; border-radius: var(--r-field);
+  padding: 14px 18px; font: 400 16px "IBM Plex Sans", sans-serif; width: 100%;
+}
+.label {
+  font: 600 14px "Chakra Petch", sans-serif; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--label);
+}
+.muted { color: var(--muted); }
+
+/* Messages d'état */
+.msg-erreur { color: var(--error); font-weight: 600; margin-top: 6px; }
+.msg-succes { color: var(--success); font-weight: 600; }
+
+/* Photo dans une carte . */
+.media {
+  position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+  border-radius: var(--r-media); background: var(--surface-2);
+}
+.media img { object-fit: cover; }
+
+/* Bloc de chargement  */
+.squelette { background: var(--surface-2); border-radius: var(--r-media); min-height: 220px; }
+
+/* ---------- Mise en page ---------- */
+.conteneur { width: 100%; max-width: 1360px; margin: 0 auto; padding-inline: 20px; }
+@media (min-width: 640px) { .conteneur { padding-inline: 32px; } }
+@media (min-width: 1100px) { .conteneur { padding-inline: 64px; } }
+
+.grille-cartes { display: grid; gap: 24px; grid-template-columns: 1fr; list-style: none; margin: 0; padding: 0; }
+@media (min-width: 640px) { .grille-cartes { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1100px) { .grille-cartes { grid-template-columns: repeat(3, 1fr); } }
+
+.lien-evitement {
+  position: absolute; left: 12px; top: -80px; z-index: 50;
+}
+.lien-evitement:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
 }
