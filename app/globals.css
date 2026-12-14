@@ -93,7 +93,7 @@ h1, h2, h3, .titre {
   position: relative; aspect-ratio: 16 / 10; overflow: hidden;
   border-radius: var(--r-media); background: var(--surface-2);
 }
-.media img { object-fit: cover; }
+.media img { object-fit: cover; object-position: center 30%; }
 
 /* Bloc de chargement  */
 .squelette { background: var(--surface-2); border-radius: var(--r-media); min-height: 220px; }

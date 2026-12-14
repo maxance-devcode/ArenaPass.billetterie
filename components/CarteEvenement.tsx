@@ -3,22 +3,25 @@ import Link from "next/link";
 import { formaterCents, formaterDateHeure } from "@/lib/format";
 import type { EvenementCatalogue } from "@/lib/types";
 
-// Carte d'événement 
 export function CarteEvenement({ evenement }: { evenement: EvenementCatalogue }) {
   const complet = evenement.placesRestantes <= 0;
 
   return (
     <article className="card flex h-full flex-col gap-4">
-      {evenement.imageUrl && (
-        <div className="media">
+      <div className="media">
+        {evenement.imageUrl ? (
           <Image
             src={evenement.imageUrl}
             alt={`Photo de l'événement : ${evenement.titre}`}
             fill
             sizes="(min-width: 1100px) 30vw, (min-width: 640px) 45vw, 90vw"
           />
-        </div>
-      )}
+        ) : (
+          <p className="titre m-0 grid h-full place-items-center text-[44px]" aria-hidden="true">
+            {evenement.sport}
+          </p>
+        )}
+      </div>
       <p className="label m-0">
         <time dateTime={evenement.dateDebut.toISOString()}>{formaterDateHeure(evenement.dateDebut)}</time>
       </p>
