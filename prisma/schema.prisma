@@ -19,6 +19,18 @@ enum OrderStatus {
   REFUNDED
 }
 
+enum TicketStatus {
+  VALID
+  USED
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -90,8 +102,9 @@ model Order {
   createdAt             DateTime    @default(now())
   updatedAt             DateTime    @updatedAt
 
-  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
-  items OrderItem[]
+  user    User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items   OrderItem[]
+  refunds Refund[]
 
   @@index([userId])
   @@index([status])
@@ -107,9 +120,41 @@ model OrderItem {
   unitPriceCents Int
   quantity       Int
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  event   Event    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  tickets Ticket[]
 
   @@index([orderId])
   @@index([eventId])
+}
+
+model Ticket {
+  id          String       @id @default(cuid())
+  orderItemId String
+  qrCode      String       @unique @default(uuid())
+  status      TicketStatus @default(VALID)
+  createdAt   DateTime     @default(now())
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@index([orderItemId])
+}
+
+model Refund {
+  id             String       @id @default(cuid())
+  orderId        String
+  amountCents    Int
+  stripeRefundId String?      @unique
+  status         RefundStatus @default(PENDING)
+  createdAt      DateTime     @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+}
+
+model WebhookEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
 }
