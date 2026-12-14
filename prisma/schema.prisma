@@ -26,6 +26,9 @@ model User {
   role      Role     @default(CLIENT)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  cart   Cart?
+  orders Order[]
 }
 
 model Event {
@@ -42,6 +45,71 @@ model Event {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
   @@index([sport])
   @@index([dateDebut])
+}
+
+model Cart {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id])
+  items CartItem[]
+}
+
+model CartItem {
+  id       String @id @default(cuid())
+  cartId   String
+  eventId  String
+  quantity Int
+
+  cart  Cart  @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, eventId])
+  @@index([eventId])
+}
+
+model Order {
+  id                    String      @id @default(cuid())
+  userId                String
+  status                OrderStatus @default(PENDING)
+  subtotalCents         Int
+  feesCents             Int
+  tpsCents              Int
+  tvqCents              Int
+  totalCents            Int
+  stripeSessionId       String?     @unique
+  stripePaymentIntentId String?     @unique
+  expiresAt             DateTime
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([expiresAt])
+}
+
+model OrderItem {
+  id             String @id @default(cuid())
+  orderId        String
+  eventId        String
+  eventTitle     String
+  unitPriceCents Int
+  quantity       Int
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([eventId])
 }
