@@ -104,7 +104,7 @@ Les taxes sont arrondies taxe par taxe, pas sur le total.
 
 **Parcours** :
 - **Achat** : l'utilisateur clique « Passer au paiement », on crée une commande `PENDING`, Stripe Checkout, retour sur la page de confirmation, le webhook confirme et génère le billet. Règle : la commande passe à `PAID` seulement après webhook signé.
-- **Échec** : carte refusée → commande reste `PENDING`, expire dans 15 min, places libérées.
+- **Échec** : carte refusée → commande reste `PENDING`, expire dans 30 min, places libérées.
 - **Annulation** : avant paiement, l'utilisateur annule son panier → commande `CANCELLED`.
 - **Remboursement** : jusqu'à 48 h avant l'événement, 100 % du prix du billet (frais non remboursés). Appel à l'API Stripe Refund.
 - **Événement annulé par l'organisateur** : remboursement complet (prix + frais) sous 5 jours ouvrables.
@@ -145,7 +145,7 @@ Les taxes sont arrondies taxe par taxe, pas sur le total.
 - RM-06 : remboursement possible jusqu'à 48 h avant.
 - RM-07 : chaque billet a un QR unique (UUID).
 - RM-08 : webhooks journalisés dans `WebhookEvent` pour éviter le double traitement.
-- RM-09 : commande `PENDING` qui dépasse 15 min devient `EXPIRED`.
+- RM-09 : commande `PENDING` qui dépasse 30 min devient `EXPIRED`.
 - RM-10 : annulation possible tant que `PENDING`.
 - RM-11 : si l'événement est annulé par l'organisateur, remboursement total sous 5 jours ouvrables.
 - RM-12 : code de parrainage = première commande seulement.
@@ -193,7 +193,7 @@ flowchart LR
 - Acteur principal : utilisateur connecté. Acteur système : Stripe.
 - Précondition : au moins 1 billet dans le panier, événement pas complet.
 - Scénario : (1) clic « Passer au paiement » (2) création d'une commande `PENDING` + session Stripe (3) redirection chez Stripe (4) saisie carte (5) retour sur page confirmation (6) en parallèle, webhook signé reçu, vérifié, commande `PAID`, billets QR créés, courriel envoyé.
-- Alternatif : carte refusée → commande reste `PENDING`, expire après 15 min.
+- Alternatif : carte refusée → commande reste `PENDING`, expire après 30 min.
 - Règles : RM-01, RM-02, RM-04, RM-05, RM-08.
 
 ---
@@ -282,8 +282,8 @@ Schéma complet dans [`prisma/schema.prisma`](../prisma/schema.prisma). Premièr
 
 | Membre | Responsabilités | User stories |
 |---|---|---|
-| **Fabiola** | Back-end route handlers Next.js, Server Actions, base de données (Prisma + Neon), intégration Stripe (Checkout + webhooks signés), remboursements, tests | US-03, US-06, US-07, US-09, US-10 |
-| **Maxance** | Front-end pages Next.js, Tailwind, composants, maquettes finales, authentification NextAuth, catalogue et filtres, UI des billets QR | US-01, US-02, US-04, US-05, US-08, US-11 |
+| **Maxance** | Back-end route handlers Next.js, Server Actions, base de données (Prisma + Neon), intégration Stripe (Checkout + webhooks signés), remboursements, tests | US-03, US-06, US-07, US-09, US-10 |
+| **Fabiola** Front-end pages Next.js, Tailwind, composants, maquettes finales, authentification NextAuth, catalogue et filtres, UI des billets QR | US-01, US-02, US-04, US-05, US-08, US-11 |
 
 Les deux membres font les revues de code et participent à la rédaction du cahier des charges. La mise en production sur Vercel est faite à deux.
 
