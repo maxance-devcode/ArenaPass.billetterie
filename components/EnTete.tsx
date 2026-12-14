@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { NavLien } from "./NavLien";
+import { BoutonTheme } from "./BoutonTheme";
+import { Suspense } from "react";
+import { LienAdmin } from "./LienAdmin";
 
 
 export function EnTete() {
@@ -13,6 +16,9 @@ export function EnTete() {
           <li><NavLien href="/evenements">Combats</NavLien></li>
           <li><NavLien href="/tarifs">Tarifs</NavLien></li>
           <li><NavLien href="/panier">Panier</NavLien></li>
+          <Suspense fallback={null}> <LienAdmin /> </Suspense>
+
+          <li><BoutonTheme /></li>
         </ul>
       </nav>
     </header>
