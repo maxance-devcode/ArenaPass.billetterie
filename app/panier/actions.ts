@@ -4,6 +4,15 @@ import { revalidatePath } from "next/cache";
 import { ajouterAuPanier, modifierQuantite, PanierError, retirerDuPanier } from "@/lib/panier";
 import { etatErreurZod, formulaireEnObjet, type EtatFormulaire } from "@/lib/validation/formulaire";
 import { ajoutPanierSchema, modificationPanierSchema, retraitPanierSchema } from "@/lib/validation/panier";
+import { redirect } from "next/navigation";
+import {
+  creerCommandeDepuisPanier,
+  CommandeError,
+} from "@/lib/commandes";
+import {
+  creerSessionPaiement,
+  PaiementError,
+} from "@/lib/paiement";
 
 export async function ajouterAuPanierAction(_etatPrecedent: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
   const valeurs = formulaireEnObjet(formData);
@@ -48,5 +57,30 @@ export async function retirerDuPanierAction(_etatPrecedent: EtatFormulaire, form
 }
 
 export async function payerAction(): Promise<EtatFormulaire> {
-  return { erreurGenerales: ["Le paiement n'est pas encore disponible."] };
+  let urlPaiement: string;
+
+  try {
+    const commande = await creerCommandeDepuisPanier();
+
+    urlPaiement = await creerSessionPaiement(commande.id);
+  } catch (erreur) {
+    if (
+      erreur instanceof CommandeError ||
+      erreur instanceof PaiementError
+    ) {
+      return {
+        erreurGenerales: [erreur.message],
+      };
+    }
+
+    console.error("Erreur Stripe :", erreur);
+
+    return {
+      erreurGenerales: [
+        "Impossible de démarrer le paiement.",
+      ],
+    };
+  }
+
+  redirect(urlPaiement);
 }

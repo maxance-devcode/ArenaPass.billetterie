@@ -112,7 +112,7 @@ export async function creerSessionPaiement(
         `${appUrl}/paiement/succes?session_id={CHECKOUT_SESSION_ID}`,
 
       cancel_url:
-        `${appUrl}/paiement/annule?order_id=${commande.id}`,
+        `${appUrl}/paiement/annule?commande=${commande.id}`,
 
       expires_at:
         Math.ceil(commande.createdAt.getTime() / 1000) + 1860,
