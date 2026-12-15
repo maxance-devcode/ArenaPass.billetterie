@@ -1,5 +1,6 @@
-import { calculerRecapitulatif } from "./recapitulatif";
-import type { LignePanier, Recapitulatif, StatutCommande } from "./types";
+import { prisma } from "./prisma";
+import { utilisateurCourant } from "./utilisateur";
+import type { Recapitulatif, StatutCommande } from "./types";
 
 export type CommandeRetour = {
   id: string;
@@ -9,37 +10,65 @@ export type CommandeRetour = {
   recap: Recapitulatif;
 };
 
-const MINUTE = 60_000;
+async function lireCommande(
+  filtre: { id: string } | { stripeSessionId: string }
+): Promise<CommandeRetour | null> {
+  const utilisateur = await utilisateurCourant();
 
-function ligne(eventId: string, titre: string, unitPriceCents: number, quantity: number): LignePanier {
-  return { eventId, titre, unitPriceCents, quantity, lineTotalCents: unitPriceCents * quantity, placesRestantes: 0 };
-}
+  const commande = await prisma.order.findFirst({
+    where: {
+      ...filtre,
+      userId: utilisateur.id,
+    },
+    include: {
+      items: {
+        include: { event: true },
+      },
+    },
+  });
 
-function commandeDemo(id: string, statut: StatutCommande, reserveDans: number): CommandeRetour {
+  if (!commande) return null;
+
   return {
-    id,
-    statut,
-    stripeSessionId: `cs_test_${id}`,
-    reserveJusqua: new Date(Date.now() + reserveDans * MINUTE),
-    recap: calculerRecapitulatif([ligne("ev1", "Gala de boxe amateur", 4500, 2), ligne("ev2", "Tournoi de jiu-jitsu", 1500, 1)]),
+    id: commande.id,
+    statut: commande.status,
+    stripeSessionId: commande.stripeSessionId ?? "",
+    reserveJusqua: commande.expiresAt,
+    recap: {
+      lignes: commande.items.map((item) => ({
+        eventId: item.eventId,
+        titre: item.eventTitle,
+        unitPriceCents: item.unitPriceCents,
+        quantity: item.quantity,
+        lineTotalCents: item.unitPriceCents * item.quantity,
+        placesRestantes: item.event.placesRestantes,
+      })),
+      subtotalCents: commande.subtotalCents,
+      feesCents: commande.feesCents,
+      tpsCents: commande.tpsCents,
+      tvqCents: commande.tvqCents,
+      totalCents: commande.totalCents,
+    },
   };
 }
 
-const globale = globalThis as typeof globalThis & { commandesRetourFactices?: CommandeRetour[] };
-const commandes = (globale.commandesRetourFactices ??= [
-  commandeDemo("demo_attente", "PENDING", 30),
-  commandeDemo("demo_payee", "PAID", -5),
-  commandeDemo("demo_expiree", "CANCELED", -40),
-]);
-
-export async function trouverCommandeParSession(stripeSessionId: string): Promise<CommandeRetour | null> {
-  return commandes.find((c) => c.stripeSessionId === stripeSessionId) ?? null;
+export async function trouverCommandeParSession(
+  stripeSessionId: string
+): Promise<CommandeRetour | null> {
+  return lireCommande({ stripeSessionId });
 }
 
-export async function trouverCommande(id: string): Promise<CommandeRetour | null> {
-  return commandes.find((c) => c.id === id) ?? null;
+export async function trouverCommande(
+  id: string
+): Promise<CommandeRetour | null> {
+  return lireCommande({ id });
 }
 
-export function reservationEstActive(commande: CommandeRetour): boolean {
-  return commande.statut === "PENDING" && commande.reserveJusqua.getTime() > Date.now();
+export function reservationEstActive(
+  commande: CommandeRetour
+): boolean {
+  return (
+    commande.statut === "PENDING" &&
+    commande.reserveJusqua.getTime() > Date.now()
+  );
 }

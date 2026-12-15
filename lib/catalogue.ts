@@ -1,11 +1,18 @@
-
-import { evenementsFactices } from "./donnees-factices";
+import { prisma } from "./prisma";
 import type { EvenementCatalogue } from "./types";
 
 export async function listerEvenements(): Promise<EvenementCatalogue[]> {
-  return [...evenementsFactices].sort((a, b) => a.dateDebut.getTime() - b.dateDebut.getTime());
+  return prisma.event.findMany({
+    orderBy: {
+      dateDebut: "asc",
+    },
+  });
 }
 
-export async function trouverEvenement(id: string): Promise<EvenementCatalogue | null> {
-  return evenementsFactices.find((e) => e.id === id) ?? null;
+export async function trouverEvenement(
+  id: string
+): Promise<EvenementCatalogue | null> {
+  return prisma.event.findUnique({
+    where: { id },
+  });
 }

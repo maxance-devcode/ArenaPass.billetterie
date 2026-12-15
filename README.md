@@ -22,3 +22,20 @@ accessible et intuitive.
 - [Diagramme de classes](docs/classes.md)
 - [Maquettes](docs/maquettes/)
 - [Journal d'utilisation de l'IA](docs/journal-ia.md)
+
+## Test de concurrence
+
+Commande :
+npx tsx --env-file=.env scripts/essai-concurrence.ts
+
+Résultats du 14 décembre 2026 :
+
+- Tentatives simultanées : 20
+- Places disponibles initialement : 5
+- Réservations réussies : 5
+- Réservations refusées : 15
+- Places restantes : 0
+- Survente détectée : aucune
+
+Le test confirme la cohérence du stock lors
+de réservations concurrentes.
