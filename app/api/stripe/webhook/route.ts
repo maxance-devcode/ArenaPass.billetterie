@@ -4,8 +4,6 @@ import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { obtenirStripe } from "@/lib/stripe";
 
-export const runtime = "nodejs";
-
 export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature");
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
