@@ -1,24 +1,48 @@
 # Journal d'utilisation de l'IA —--- ArenaPass - Billetterie
 
-Ce journal documente comment Claude a été utilisé pour construire le cahier des charges, puis les interfaces du site.
+Journal de l'équipe : Claude pour Fabiola (entrées 1 à 10), ChatGPT pour Maxance (entrées 11 à 17).
 
 | # | Date | Membre | Outil | Demande | Gardé | Corrigé / pourquoi | Vérification |
 |---|---|---|---|---|---|---|---|
-| 1 | 2026-11-24 | Fabiola | Claude  | M'aider à structurer le cahier des charges et organiniser notre idée des idées de projet | aider à structure des 12 sections | | J'ai relu chaque section pour m'assurer que je peux l'expliquer |
-| 2 | 2026-12-5 | Fabiola | Claude | Générer le socle des interfaces  | Le découpage en composants et en lots de travail | J'ai rejeté tout le style proposé  et je l'ai refait à partir de mon propre guide de style : thèmes jour et nuit, polices choisies, pas de bordures | Revue visuelle dans le navigateur, puis la version suivante a été construite sur mon guide |
-| 3 | 2026-12-7 | Fabiola | Claude | Relire le cahier des charges avant de coder | La liste des incohérences à vérifier | Les frais de service sont facturés par billet et non par commande, et la grille de prix était fausse (19,49 $ / 31,33 $ / 55,01 $ pour 15 $ / 25 $ / 45 $). Le cahier a été corrigé | Tests unitaires du calcul des frais et des taxes (`lib/tarifs.test.ts`), taxes arrondies une par une |
-| 4 | 2026-12-7 | Fabiola | Claude | Panier et validation Zod : actions serveur, schémas, messages d'erreur en français | Schémas stricts : le prix n'est jamais accepté depuis le formulaire, quantité de 1 à 10 | Un message de limite affichait " dont 0 déjà dans votre panier " quand le panier était vide ; reformulé | Tests Vitest et parcours complet dans le navigateur  |
-| 5 | 2026-12-13 | Fabiola | Claude | Copier les fichiers du lot dans mon projet | Les nouveaux fichiers du lot | En copiant le lot, deux fichiers existants  ont disparu ; je les ai restaurés avec `git restore` | `git status` avant le commit, puis `npm test` et `npm run build` |
-| 6 | 2026-12-13 | Fabiola | Claude | Pages de retour du paiement et photos des événements | Pages succès et annulation sans jamais passer une commande à `PAID`, associations photo-événement | Un événement de football est devenu " Tournoi de judo " pour correspondre à une photo ; deux photos montrent des logos de marques, une ligne de crédits est à ajouter au README | Les 8 adresses de test ouvertes dans le navigateur |
-| 7 | 2026-12-14 | Fabiola | Claude | Administration : liste des commandes et accès réservé au rôle Admin | Vérification du rôle côté serveur, tableau accessible avec badges de statut | VS Code a réécrit des imports et le build échouait ; corrigés à la main | `npm run build`, `npm test` et essai des rôles Client et Admin, y compris avec un cookie falsifié |
-| 8 | 2026-12-14 | Fabiola | Claude | Évaluer une vraie connexion | La comparaison des options et des risques | Je n'ai pas gardé la connexion réelle : le schéma de la base n'était pas encore disponible et il restait trop peu de temps. Le rôle reste simulé et c'est écrit dans le README | Comparaison avec le cahier des charges  |
-| 9 | 2026-12-14 | Fabiola | Claude | Relire le code de Maxance  et dire ce qui reste à faire | La relecture de la transaction de commande et du webhook  | Cinq points à discuter avec Maxance, que je n'ai pas modifiés moi-même : commande bloquée si la session Stripe échoue, page d'annulation qui renvoie à un panier déjà vidé, heure d'expiration de la session, statut `EXPIRED` absent de la base, réponse 500 plutôt que 200 pour un montant incohérent | Lecture du code seulement : Claude n'a pas pu lancer le build ni les tests, c'est moi qui lance `npm test`, `npm run lint` et `npm run build` |
-| 10 | 2026-12-14 | Fabiola | Claude | Comprendre deux erreurs au démarrage après la fusion de la base de données | L'explication des causes : `npm install` et `npx prisma generate` manquants, puis `DATABASE_URL` absent de mon `.env` | J'ai demandé l'URL de la base à Maxance en privé et je l'ai mise seulement dans `.env` ; je ne l'ai pas montrée à l'outil | Le site démarre et le catalogue s'affiche ; `git status` ne montre pas `.env` |
+| 1 | 2026-11-24 | Fabiola | Claude | Structurer le cahier des charges | Les 12 sections | | Relu section par section : je peux l'expliquer |
+| 2 | 2026-12-05 | Fabiola | Claude | Socle des interfaces | Le découpage en composants | J'ai rejeté tout le style proposé et je l'ai refait avec mon guide : thèmes jour et nuit, mes polices, aucune bordure | Revue dans le navigateur |
+| 3 | 2026-12-07 | Fabiola | Claude | Relire le cahier des charges avant de coder | La liste des incohérences à vérifier | Les frais sont par billet, pas par commande, et la grille de prix était fausse (19,49 $ / 31,33 $ / 55,01 $ pour 15 $ / 25 $ / 45 $) : j'ai corrigé le cahier | `lib/tarifs.test.ts`, taxes arrondies une par une |
+| 4 | 2026-12-07 | Fabiola | Claude | Panier et validation Zod | Schémas stricts : jamais de prix du formulaire, quantité de 1 à 10 | Le message de limite affichait « dont 0 déjà dans votre panier » avec un panier vide : je l'ai reformulé | Tests Vitest et parcours dans le navigateur |
+| 5 | 2026-12-13 | Fabiola | Claude | Copier les fichiers du lot dans mon projet | Les nouveaux fichiers | Deux fichiers existants avaient disparu : je les ai restaurés avec `git restore` | `git status`, `npm test`, `npm run build` |
+| 6 | 2026-12-13 | Fabiola | Claude | Pages de retour du paiement et photos | Pages succès et annulation, qui ne passent jamais une commande à `PAID` | Un événement de football est devenu « Tournoi de judo » pour aller avec sa photo ; deux photos montrent des logos : crédits à ajouter au README | Les 8 adresses de test ouvertes dans le navigateur |
+| 7 | 2026-12-14 | Fabiola | Claude | Administration : commandes et accès Admin | Rôle vérifié côté serveur, badges de statut | VS Code a réécrit des imports et le build échouait : je les ai corrigés à la main | `npm run build`, `npm test`, rôles Client et Admin, cookie falsifié |
+| 8 | 2026-12-14 | Fabiola | Claude | Évaluer une vraie connexion | La comparaison des options et des risques | Je ne l'ai pas retenue : schéma pas prêt, trop peu de temps. Le rôle reste simulé et le README le dit | Comparaison avec le cahier des charges |
+| 9 | 2026-12-14 | Fabiola | Claude | Relire le code de Maxance | La relecture de la transaction et du webhook | Cinq points à discuter avec lui, que je n'ai pas modifiés : commande bloquée si Stripe échoue, annulation qui renvoie à un panier vidé, heure d'expiration, `EXPIRED` absent de la base, 500 au lieu de 200 pour un montant incohérent | Lecture seulement : je lance moi-même `npm test`, `npm run lint` et `npm run build` |
+| 10 | 2026-12-14 | Fabiola | Claude | Comprendre deux erreurs au démarrage | Les causes : `npm install` et `npx prisma generate` manquants, `DATABASE_URL` absent | J'ai demandé l'URL à Maxance en privé et je l'ai mise seulement dans `.env` | `git status` ne montre pas `.env` |
+| 11 | Durant le projet | Maxance | ChatGPT | M'accompagner dans l'organisation du projet | Conseils sur les branches, issues et Pull Requests | Adaptation aux besoins de l'équipe | Vérification sur GitHub |
+| 12 | 2026-12-14 | Maxance | ChatGPT | M'aider à comprendre les transactions ACID | Explications et propositions de code | Adaptation à la gestion des réservations | Tests de concurrence |
+| 13 | 2026-12-14 | Maxance | ChatGPT | M'accompagner dans l'intégration de Stripe Checkout | Explications et propositions de code | Adaptation à la version de Stripe | Paiements en mode test |
+| 14 | 2026-12-14 | Maxance | ChatGPT | M'aider à comprendre les webhooks et l'idempotence | Explications et propositions de code | Correction des incompatibilités avec Next.js | Tests de paiement et de renvoi des webhooks |
+| 15 | 2026-12-14 | Maxance | ChatGPT | M'accompagner dans la gestion des commandes expirées | Suggestions de code et de solutions | Adaptation aux différents états des commandes | Tests de restitution des places |
+| 16 | 2026-12-14 | Maxance | ChatGPT | M'aider à sécuriser les variables d'environnement | Conseils et documentation | Identification des risques restants | Vérification de Git et audit des dépendances |
+| 17 | Durant le projet | Maxance | ChatGPT | M'aider à comprendre et résoudre les erreurs techniques | Explications et propositions de correction | Adaptation aux erreurs rencontrées | Tests et vérifications manuelles |
 
-## Ce que je retiens
+## Ce que je retiens — Fabiola
 
-- Claude est utile pour la structure et pour accélérer, mais il faut tout relire.
-- Il a tendance à utiliser un vocabulaire trop professionnel, j'ai dû simplifie.
-- Mon style visuel est venue de moi .
-- Il ne voit pas mon ordinateur : je dois lui montrer la sortie de `git status`, du build ou une capture d'écran pour qu'il trouve la vraie cause d'une erreur.
-- Je n'ai jamais partagé mes clés, mon `.env` ou mon vrai mot de passe Neon avec l'outil.
+- L'IA aide à structurer et à aller plus vite, mais je relis tout.
+- Son vocabulaire est trop professionnel : je simplifie.
+- Mon style visuel vient de moi.
+- Elle ne voit pas mon ordinateur : je montre la sortie de `git status`, du build ou une capture.
+- Je n'ai jamais partagé mes clés, mon `.env` ni mon mot de passe Neon.
+
+## Ce que je retiens — Maxance
+
+Tout au long du projet ArenaPass, j'ai utilisé ChatGPT comme un outil d'accompagnement technique et d'apprentissage.
+
+Il m'a permis de mieux comprendre certains concepts techniques, de résoudre des erreurs et de progresser dans le développement de l'application.
+
+J'ai intégré, adapté et testé les propositions de code afin de vérifier leur fonctionnement dans notre projet.
+
+Je retiens que l'IA est un outil utile pour apprendre et gagner du temps, mais qu'il est important de comprendre et de vérifier les solutions proposées avant de les valider.
+
+## Points de vigilance
+
+- Certaines propositions de l'IA ont nécessité des corrections.
+- Les vulnérabilités restantes sont documentées.
+- Le renouvellement du secret webhook partagé accidentellement reste à confirmer.
+- Les solutions proposées par l'IA doivent toujours être vérifiées.
